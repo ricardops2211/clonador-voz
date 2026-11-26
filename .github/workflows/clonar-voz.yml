@@ -1,3 +1,4 @@
+
 name: WAS Deployment
 
 on:
@@ -11,7 +12,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # STEP 1: Obtener los secretos y resolver el YAML
       - name: Load WAS secrets
+        id: was-config
         env:
           DMGR_APP1: ${{ secrets.DMGR_APP1 }}
           DMGR_APP1_USER: ${{ secrets.DMGR_APP1_USER }}
@@ -21,5 +24,26 @@ jobs:
           DMGR_APP2_USER: ${{ secrets.DMGR_APP2_USER }}
           DMGR_APP2_PASSWORD: ${{ secrets.DMGR_APP2_PASSWORD }}
         run: |
-          echo "WAS secrets loaded"
+          pip install pyyaml
           python scripts/load_config.py
+
+      # STEP 2: Recuperar los outputs
+      - name: Show WAS configuration
+        env:
+          APP1_HOST: ${{ steps.was-config.outputs.app1_dmgr_host }}
+          APP1_USER: ${{ steps.was-config.outputs.app1_dmgr_username }}
+          APP2_HOST: ${{ steps.was-config.outputs.app2_dmgr_host }}
+        run: |
+          echo "APP1 HOST: $APP1_HOST"
+          echo "APP1 USER: $APP1_USER"
+          echo "APP2 HOST: $APP2_HOST"
+
+      # STEP 3: Utilizar la configuración para el despliegue
+      - name: WAS Deployment
+        env:
+          DMGR_HOST: ${{ steps.was-config.outputs.app1_dmgr_host }}
+          DMGR_USER: ${{ steps.was-config.outputs.app1_dmgr_username }}
+          DMGR_PASSWORD: ${{ steps.was-config.outputs.app1_dmgr_password }}
+        run: |
+          echo "Starting WAS deployment..."
+          # Aquí se ejecuta el despliegue real.

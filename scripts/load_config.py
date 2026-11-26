@@ -17,7 +17,12 @@ def resolve_secrets(data):
 
         if match:
             secret_name = match.group(1)
-            return os.environ[secret_name]
+            value = os.environ.get(secret_name)
+
+            if value is None:
+                raise ValueError(f"Secret not found: {secret_name}")
+
+            return value
 
     return data
 
@@ -27,4 +32,13 @@ with open("config.yml", "r") as file:
 
 config = resolve_secrets(config)
 
-print("Configuration loaded successfully")
+# Guardar outputs de GitHub Actions
+with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+    for app_name, app_data in config["applications"].items():
+        dmgr = app_data["dmgr"]
+
+        for key, value in dmgr.items():
+            output_name = f"{app_name}_dmgr_{key}"
+            output.write(f"{output_name}={value}\n")
+
+print("WAS configuration resolved successfully")
