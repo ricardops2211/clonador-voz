@@ -1,0 +1,12 @@
+applications:
+  app1:
+    dmgr:
+      host: "${DMGR_APP1}"
+      username: "${DMGR_APP1_USER}"
+      password: "${DMGR_APP1_PASSWORD}"
+
+  app2:
+    dmgr:
+      host: "${DMGR_APP2}"
+      username: "${DMGR_APP2_USER}"
+      password: "${DMGR_APP2_PASSWORD}"
